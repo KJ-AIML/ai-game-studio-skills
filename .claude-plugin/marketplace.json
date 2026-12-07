@@ -1,0 +1,12 @@
+{
+  "name": "ai-game-studio-skills",
+  "owner": { "name": "KJ-AIML" },
+  "metadata": { "description": "AI Game Studio skills for coding agents" },
+  "plugins": [
+    {
+      "name": "ai-game-studio",
+      "source": "./",
+      "description": "Multi-agent game studio workflow + Godot/Android, 3D character, look-dev, UI, audio and QA skills"
+    }
+  ]
+}

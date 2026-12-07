@@ -1,0 +1,144 @@
+{
+ "_comment": "PolyDock example (paths relative to this file inside .claude/skills/concept-art-to-game-ui/assets/). Run: python scripts/slice_ui.py assets/example-slice-spec.json --preview. Rects are the measured PolyDock values in concept px (1376x768). select_bg uses the 1P painting to refill where the fox stood; list sibling-image subjects in sibling_occupied to avoid pulling them in.",
+ "out_dir": "/tmp/ui_slices_example",
+ "seed": 7,
+ "images": {
+  "menu": "../../../../docs/design/concept-art/2026-12-07-animals/main-menu.png",
+  "sel1": "../../../../docs/design/concept-art/2026-12-07-animals/character-select.png",
+  "sel4": "../../../../docs/design/concept-art/2026-12-07-animals/character-select-4p.png"
+ },
+ "elements": [
+  {
+   "name": "btn_quick",
+   "image": "menu",
+   "kind": "button",
+   "grabcut": [
+    112,
+    276,
+    475,
+    372
+   ],
+   "core": [
+    150,
+    293,
+    452,
+    357,
+    14
+   ],
+   "mode": "union"
+  },
+  {
+   "name": "btn_versus",
+   "image": "menu",
+   "kind": "button",
+   "grabcut": [
+    138,
+    372,
+    462,
+    452
+   ],
+   "core": [
+    146,
+    378,
+    453,
+    444,
+    10
+   ]
+  },
+  {
+   "name": "btn_sound",
+   "image": "menu",
+   "kind": "button",
+   "grabcut": [
+    1182,
+    22,
+    1264,
+    98
+   ],
+   "core": [
+    1189,
+    29,
+    1256,
+    90,
+    10
+   ],
+   "glow": {
+    "grow": 8,
+    "blur": 6.0
+   }
+  },
+  {
+   "name": "fox",
+   "image": "sel4",
+   "kind": "subject",
+   "grabcut": [
+    380,
+    160,
+    625,
+    372
+   ],
+   "feet_y": 369
+  },
+  {
+   "name": "face_panda",
+   "image": "sel4",
+   "kind": "crop",
+   "rect": [
+    173,
+    520,
+    263,
+    610
+   ],
+   "radius": 13
+  },
+  {
+   "name": "title_blank",
+   "image": "sel4",
+   "kind": "button",
+   "grabcut": [
+    392,
+    6,
+    984,
+    152
+   ],
+   "glow": false,
+   "remove_text": {
+    "band": [
+     40,
+     28,
+     560,
+     110
+    ],
+    "light": 128,
+    "dark": 62
+   }
+  }
+ ],
+ "backgrounds": [
+  {
+   "name": "menu_bg",
+   "image": "menu",
+   "margin": [
+    240,
+    200
+   ]
+  },
+  {
+   "name": "select_bg",
+   "image": "sel4",
+   "erase": [
+    "fox"
+   ],
+   "fill_from": "sel1",
+   "margin": [
+    240,
+    200
+   ],
+   "sibling_occupied": []
+  }
+ ],
+ "manifest": {
+  "json": "layout.json",
+  "gdscript": "concept_layout.gd"
+ }
+}

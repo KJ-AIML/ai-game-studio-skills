@@ -1,0 +1,44 @@
+# Agent Rules — <Project>
+
+Read `docs/architecture/repo-structure.md` before changing code. Summary:
+
+## Boundaries (enforced by `python3 tools/check_boundaries.py`, also run by the pre-commit hook)
+
+| Folder | May reference | Must NOT reference |
+| --- | --- | --- |
+| `<src>/sdk/` | `<sdk>` only | anything else |
+| `<src>/core/` | core, sdk, third-party addons | any specific game/module (except `<loader>`, which discovers manifests dynamically), debug |
+| `<src>/<modules>/<id>/` | sdk, its own folder | core, other modules, `<Core*>` classes |
+| `<src>/debug/` | anything | — |
+
+- Modules must not declare global names (<e.g. Godot `class_name`, C# namespaces outside the
+  module>) to prevent collisions between modules. Use <preload()/local imports>.
+- Naming: core classes `<Core*>`, SDK classes `<PD*>`.
+- Modules talk to the platform only through the SDK (<events in, feedback out>). Never couple game
+  logic to networking.
+
+## Scope of a change
+
+- One change touches one area: a single module, OR core, OR sdk, OR native plugin, OR docs. Split
+  otherwise.
+- Changing anything public in the SDK requires bumping `SDK_VERSION` (semver), updating
+  `docs/architecture/<contract>.md`, and checking every module's declared SDK range.
+- Fixing a module: bump its manifest `version` patch and add a line to its `CHANGELOG.md`.
+- Record notable architecture decisions as a new ADR in `docs/decisions/`.
+- Agents do not commit; the coordinator commits per area.
+
+## Stack
+
+<Engine + version (renderer)>, <languages>, <native plugin and what it does>. Docs are written in
+<language> with English technical terms.
+
+## Domain rules (do not "simplify" these away)
+
+- <Invariant 1, e.g. "Never double-integrate the accelerometer for position; classify swings from
+  peak gyro angular velocity and the recentered quaternion; aim comes from hit timing.">
+- <Invariant 2, e.g. "Drive audio/feedback from gameplay signals, never by parsing UI text.">
+
+## Tests
+
+`tools/test.sh [filter]` = boundary check + import + headless unit tests. Must be green before a
+commit. Tests assert semantics (e.g. "every unlocked character"), not today's content ids.

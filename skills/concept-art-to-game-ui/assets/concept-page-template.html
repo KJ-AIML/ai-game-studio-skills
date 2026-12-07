@@ -1,0 +1,241 @@
+<!doctype html>
+<!--
+  Concept page template (one direction = one file). Copy, rename (e.g. e2-warm-library.html),
+  replace the TODO text and art slots, keep the structure:
+    1. rationale  2. screens at real device aspect  3. edge cases  4. tokens + engine mapping
+  Frames: tablet 3:2 at 1490 px wide (11" -> 1 px ~ 0.156 mm), phone portrait 390 x 844.
+  Press "g" (or the toggle) to show guides: 16:9 game area, 3:2 platform bands, sofa size ruler.
+  Screenshot full page:  chrome --headless --screenshot=page.png --window-size=1650,9000 page.html
+  Keep it de-slopped: no gradients on chrome, no glows, no glass, one accent on one kind of thing.
+-->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TODO Product · Concept X · Direction name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Device math: edit for the real target. mm_per_px = screen_width_mm / frame_width_px */
+    --frame-w: 1490px;           /* tablet frame width, 3:2 */
+    --frame-h: 993px;
+    --phone-w: 390px;
+    --phone-h: 844px;
+
+    /* Surfaces: warm graphite, 3 solid levels (no blue cast, no gradients) */
+    --bg-0: #1d1a17;
+    --bg-1: #262220;
+    --bg-2: #312c29;
+    --line: #463f3a;             /* 1 px borders instead of shadows */
+    --ink: #f3ede6;
+    --ink-2: #c9bfb5;            /* check >= 4.5:1 on bg-1 */
+
+    /* One platform accent, used ONLY as the primary capsule button fill */
+    --accent: #a8462b;
+    --accent-ink: #fff6ef;
+    /* State colors with one meaning each */
+    --ready: #5faf4a;            /* ready / connected only; ink text on it */
+    --select: #ffffff;           /* selection outline */
+    /* Player slot colors come from the SDK; avatars, rings, tags only */
+    --p1: #e5503c; --p2: #3f8fd8; --p3: #e2b33c; --p4: #5faf4a;   /* placeholders: use the SDK values */
+
+    /* Sofa type scale (frame px): status >= 40, command >= 56, main button 96, secondary 28 */
+    --t-secondary: 28px;
+    --t-status: 40px;
+    --t-command: 56px;
+    --btn-main: 96px;
+    --radius: 14px;
+    --font-th: "IBM Plex Sans Thai Looped", system-ui, sans-serif;  /* looped Thai for kids */
+    --font-display: "Fredoka", var(--font-th);                         /* match the game art */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e4de; color: #221d19; font: 16px/1.5 var(--font-th); }
+  .page { max-width: 1650px; margin: 0 auto; padding: 48px 80px 120px; }
+  h1 { font: 700 36px/1.2 var(--font-th); margin: 0 0 8px; }
+  h2 { font: 700 26px/1.3 var(--font-th); margin: 64px 0 16px; }
+  .lede { max-width: 900px; color: #4a423b; }
+  .rationale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 24px; }
+  .rationale div { border-top: 1px solid #b9afa5; padding-top: 12px; }
+  .rationale b { display: block; margin-bottom: 4px; }
+
+  /* ---------- screen frames */
+  .screen { margin: 32px 0 8px; }
+  .screen-head { display: flex; gap: 16px; align-items: baseline; margin-bottom: 10px; }
+  .screen-id { font: 700 18px var(--font-th); min-width: 56px; }
+  .screen-intent { color: #5a5048; }
+  .tablet { position: relative; width: var(--frame-w); height: var(--frame-h); background: var(--bg-0);
+            color: var(--ink); overflow: hidden; border: 1px solid #000; }
+  .phone { position: relative; width: var(--phone-w); height: var(--phone-h); background: var(--bg-0);
+           color: var(--ink); overflow: hidden; border-radius: 36px; border: 8px solid #111; }
+  .row { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+
+  /* 16:9 game area centred in 3:2; the bands above/below belong to the platform */
+  .game-area { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+               aspect-ratio: 16 / 9; width: 100%; background: var(--bg-1); }
+  .band { position: absolute; left: 0; right: 0; height: calc((var(--frame-h) - var(--frame-w) * 9 / 16) / 2);
+          display: flex; align-items: center; gap: 16px; padding: 0 28px; }
+  .band.top { top: 0; } .band.bottom { bottom: 0; }
+  /* a 3:2 band is only ~77 px tall at 1490 px: band controls shrink, full 96 px buttons live in overlays */
+  .band .btn-primary { height: 64px; padding: 0 40px; font-size: 34px; }
+  .band .slot { width: 56px; height: 56px; }
+
+  /* art slot: replace with <img src="art-....png"> cropped from the owner's art */
+  .art { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg-2);
+         color: var(--ink-2); font-size: var(--t-secondary); }
+  .art img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* components */
+  .chip { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px;
+          border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1);
+          font: 700 var(--t-status)/1 var(--font-th); font-size: 30px; }
+  .slot { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+          font: 700 32px var(--font-th); color: #1d1a17; }
+  .status { font: 700 var(--t-status)/1.2 var(--font-th); }
+  .command { font: 700 var(--t-command)/1.15 var(--font-th); }
+  .secondary { font: 500 var(--t-secondary)/1.3 var(--font-th); color: var(--ink-2); }
+  .btn-primary { height: var(--btn-main); padding: 0 56px; border-radius: 999px; border: 0;
+                 background: var(--accent); color: var(--accent-ink); font: 700 44px var(--font-th); }
+  .btn-secondary { height: 80px; padding: 0 40px; border-radius: var(--radius); background: transparent;
+                   border: 1px solid var(--line); color: var(--ink); font: 700 36px var(--font-th); }
+  .is-selected { outline: 4px solid var(--select); outline-offset: 4px; }
+  .ready { background: var(--ready); color: #10200b; }
+
+  /* ---------- guides (toggle with "g") */
+  .guides .game-area { outline: 2px dashed rgba(255, 220, 120, .8); }
+  .guides .band { background: repeating-linear-gradient(45deg, rgba(120,200,255,.12) 0 12px, transparent 12px 24px); }
+  .ruler { display: none; position: absolute; right: 24px; bottom: 24px; padding: 16px; background: #000c;
+           border: 1px solid #fff4; font-family: var(--font-th); color: #fff; z-index: 5; }
+  .guides .ruler { display: block; }
+  .ruler div { white-space: nowrap; }
+  .toggle { position: fixed; top: 16px; right: 16px; z-index: 10; font: 600 14px var(--font-th);
+            padding: 8px 12px; border: 1px solid #8a8178; background: #f6f2ed; border-radius: 6px; cursor: pointer; }
+
+  /* ---------- tokens */
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { text-align: left; border-bottom: 1px solid #c9c0b7; padding: 8px 10px; vertical-align: top; }
+  .sw { display: inline-block; width: 18px; height: 18px; border: 1px solid #0003; vertical-align: -3px; margin-right: 6px; }
+  @media print { .toggle { display: none; } }
+</style>
+</head>
+<body>
+<button class="toggle" type="button" onclick="document.body.classList.toggle('guides')">Guides (g)</button>
+<main class="page">
+
+  <h1>TODO Concept X · Direction name</h1>
+  <p class="lede">TODO one paragraph: who it is for (families, kids 6+), where it is read
+    (11" 3:2 tablet at 1.5 m), what carries the color (the game art and characters, never the chrome),
+    and what changed since the previous round (link the reviewer findings it answers).</p>
+  <div class="rationale">
+    <div><b>Color</b>Warm graphite surfaces; one accent only on the primary button; green means ready.</div>
+    <div><b>Type</b>Looped Thai for all Thai text; display face matched to the game art; sofa sizes.</div>
+    <div><b>Shape</b>1 px lines, one radius, capsule only for the primary action.</div>
+    <div><b>Motion</b>One moment per screen (for example the ready celebration). Nothing loops.</div>
+  </div>
+
+  <h2>Tablet (shared screen)</h2>
+
+  <section class="screen" id="T3">
+    <div class="screen-head"><span class="screen-id">T3</span>
+      <span class="screen-intent">TODO Lobby: who is in, who can start. The only place that launches a game.</span></div>
+    <div class="tablet">
+      <div class="game-area">
+        <div class="art"><!-- <img src="art-hero.png" alt=""> -->art slot: hero crop from the owner's art</div>
+      </div>
+      <div class="band top">
+        <span class="chip">ห้อง บ้านต้น</span>
+        <span class="chip">รหัส 4821</span>
+      </div>
+      <div class="band bottom">
+        <span class="slot" style="background:var(--p1)">ต</span>
+        <span class="slot" style="background:var(--p2)">ข</span>
+        <span class="slot" style="background:var(--p3)">ม</span>
+        <span class="slot" style="background:var(--bg-2);border:1px dashed var(--line);color:var(--ink-2)">+</span>
+        <span class="status" style="margin-left:auto">3 คนพร้อม</span>
+        <button class="btn-primary" type="button">เริ่มเล่น</button>
+      </div>
+      <div class="ruler" aria-hidden="true">
+        <div class="secondary">28 px secondary (close only)</div>
+        <div class="status">40 px status</div>
+        <div class="command">56 px command</div>
+        <div class="secondary" id="mm"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="T5">
+    <div class="screen-head"><span class="screen-id">T5</span>
+      <span class="screen-intent">TODO Pause: who paused, resume first, restart/exit ask to confirm.</span></div>
+    <div class="tablet">
+      <div class="game-area"><div class="art" style="filter:brightness(.45)">game frozen underneath</div></div>
+      <div style="position:absolute;inset:0;display:grid;place-items:center">
+        <div style="background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);padding:56px 72px;text-align:center;min-width:760px">
+          <div class="command">พักเกม</div>
+          <div class="status" style="color:var(--ink-2);margin:8px 0 40px">ข้าว กดพัก</div>
+          <div class="row" style="justify-content:center;gap:24px">
+            <button class="btn-primary is-selected" type="button">เล่นต่อ</button>
+            <button class="btn-secondary" type="button">เริ่มใหม่</button>
+            <button class="btn-secondary" type="button">ออก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2>Phone (controller)</h2>
+  <div class="row">
+    <section class="screen" id="C4">
+      <div class="screen-head"><span class="screen-id">C4</span><span class="screen-intent">Safety (read-only list)</span></div>
+      <div class="phone" style="padding:72px 28px">
+        <div style="font:700 28px/1.3 var(--font-th)">เล่นอย่างปลอดภัย</div>
+        <ul style="font:500 19px/1.6 var(--font-th);padding-left:22px;color:var(--ink-2)">
+          <li>คล้องสายข้อมือ รูดให้แน่น</li>
+          <li>ยืนห่างกัน 2 ช่วงแขนขึ้นไป ห่างจากทีวี โต๊ะ และของแตกง่าย</li>
+          <li>กางแขนหมุนตัว ต้องไม่โดนอะไร</li>
+          <li>มีคน สัตว์เลี้ยง หรือน้องเล็กเดินเข้ามา → ค้างปุ่มพัก</li>
+        </ul>
+        <button class="btn-primary" type="button" style="width:100%;height:64px;font-size:22px;margin-top:24px">คล้องแล้ว ไปต่อ</button>
+        <div style="text-align:center;margin-top:16px;font:500 18px var(--font-th);color:var(--ink-2)">ไม่มีสายคล้อง?</div>
+      </div>
+    </section>
+    <section class="screen" id="C6">
+      <div class="screen-head"><span class="screen-id">C6</span><span class="screen-intent">In play: calm, thumb button at the edge</span></div>
+      <div class="phone">
+        <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px">
+          <div><div class="slot" style="background:var(--p2);margin:0 auto 12px">ข</div>
+          <div style="font:700 24px var(--font-th)">P2 · กำลังเล่น</div>
+          <div style="font:500 18px var(--font-th);color:var(--ink-2)">ค้างปุ่มนี้เพื่อพัก</div></div>
+        </div>
+        <button class="btn-primary" type="button" style="position:absolute;left:16px;right:16px;bottom:24px;height:72px;font-size:24px">ท่าพิเศษ</button>
+      </div>
+    </section>
+  </div>
+
+  <h2>Edge cases covered on this page</h2>
+  <p class="lede">TODO tick against the flow checklist: first run, empty room, no app, camera denied,
+    wrong Wi-Fi, controller lost, someone else lost, room full / spectator, low battery, update
+    needed, pause / restart / exit confirms, results hand-off, adult lock.</p>
+
+  <h2>Tokens</h2>
+  <table>
+    <tr><th>Token</th><th>Value</th><th>Use (one meaning)</th><th>Contrast</th><th>Engine mapping</th></tr>
+    <tr><td>bg-0 / 1 / 2</td><td><span class="sw" style="background:#1d1a17"></span>#1d1a17 · #262220 · #312c29</td><td>surfaces</td><td>ink on bg-1 TODO:1</td><td>StyleBoxFlat per level</td></tr>
+    <tr><td>accent</td><td><span class="sw" style="background:#a8462b"></span>#a8462b</td><td>primary capsule fill only</td><td>accent-ink TODO:1</td><td>Button "primary" variation</td></tr>
+    <tr><td>ready</td><td><span class="sw" style="background:#5faf4a"></span>#5faf4a</td><td>ready / connected only</td><td>ink ≥ 4.6:1</td><td>StyleBoxFlat</td></tr>
+    <tr><td>p1–p4</td><td>from SDK slot colors</td><td>avatars, rings, tags</td><td>tag ink per slot</td><td>PDPlayer.slot_color()</td></tr>
+    <tr><td>type</td><td>28 / 40 / 56 px, button 96 px</td><td>secondary / status / command</td><td>—</td><td>Theme font sizes</td></tr>
+    <tr><td>fonts</td><td>IBM Plex Sans Thai Looped; display face matched to art</td><td>all Thai text / titles</td><td>—</td><td>FontFile (MSDF for scaled UI)</td></tr>
+  </table>
+</main>
+<script>
+  // Sofa math readout: edit DIAGONAL_IN and ASPECT for the target device.
+  const DIAGONAL_IN = 11, ASPECT = [3, 2];
+  const frameW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--frame-w'));
+  const widthMm = DIAGONAL_IN * 25.4 * ASPECT[0] / Math.hypot(ASPECT[0], ASPECT[1]);
+  const mmPerPx = widthMm / frameW;
+  for (const el of document.querySelectorAll('#mm'))
+    el.textContent = `1 px ≈ ${mmPerPx.toFixed(3)} mm · 40 px ≈ ${(40 * mmPerPx).toFixed(1)} mm · 56 px ≈ ${(56 * mmPerPx).toFixed(1)} mm`;
+  addEventListener('keydown', e => { if (e.key === 'g') document.body.classList.toggle('guides'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "src": "app",
+  "scan_ext": [".gd", ".tscn", ".tres", ".gdshader", ".gdshaderinc", ".json", ".cfg"],
+  "skip_dirs": [".godot", "android", "addons"],
+  "ref_pattern": "res://[^\\s\"')\\]]*",
+  "ref_prefix": "res://",
+  "areas": [
+    {"name": "sdk", "path": "sdk/", "allow": ["sdk/"], "forbid_identifiers": "\\bCore[A-Z]\\w*"},
+    {"name": "core", "path": "core/", "allow": ["*"], "deny": ["debug/", "cartridges"],
+     "exceptions": {"core/cartridge_loader/": ["cartridges"]}},
+    {"name": "cartridge", "path": "cartridges/{id}/", "allow": ["sdk/", "cartridges/{id}/"],
+     "forbid_identifiers": "\\bCore[A-Z]\\w*", "forbid_global_names": true},
+    {"name": "debug", "path": "debug/", "allow": ["*"]}
+  ],
+  "global_name_pattern": "^\\s*class_name\\s+(\\w+)",
+  "name_prefix": {"sdk": "PD", "core": "Core"},
+  "manifests": {"dir": "cartridges", "file": "cartridge.json",
+                "required_keys": ["id", "name", "version", "sdk", "entry", "players", "inputs", "status"],
+                "entry_key": "entry",
+                "statuses": ["planned", "dev", "stable"]}
+}

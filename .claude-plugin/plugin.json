@@ -1,0 +1,10 @@
+{
+  "name": "ai-game-studio",
+  "displayName": "AI Game Studio",
+  "version": "1.0.0",
+  "description": "Run a coding agent like a small game studio: parallel builders, independent scored reviewers, concept art as 1:1 spec, plus domain skills for Godot/Android motion games, image-to-3D characters, shared rigs, cozy mobile look-dev, game UI from concept art, procedural audio and agent QA.",
+  "author": { "name": "KJ-AIML", "url": "https://github.com/KJ-AIML" },
+  "repository": "https://github.com/KJ-AIML/ai-game-studio-skills",
+  "license": "MIT",
+  "keywords": ["gamedev", "godot", "android", "multi-agent", "blender", "image-to-3d", "qa", "skills"]
+}

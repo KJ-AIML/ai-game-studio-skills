@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- Godot plugin v2 registration. The suffix after "v2." MUST equal getPluginName();
+             GDScript reaches it with Engine.get_singleton("MotionPlugin"). -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.MotionPlugin"
+            android:value="com.example.motion.MotionPlugin" />
+    </application>
+</manifest>

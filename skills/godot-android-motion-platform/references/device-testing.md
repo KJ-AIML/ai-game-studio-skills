@@ -55,7 +55,10 @@ adb -s <serial> shell am force-stop <package>
 
 Courtesy and safety on shared devices: check what is in the foreground first
 (`adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity'`). If the
-owner is playing, don't install or force-stop.
+owner is playing, don't install or force-stop, unless the owner gave a standing OK for that
+device (PolyDock's owner did for their phone: "just test, I'm only playing"). Either way,
+reinstall the latest normal build after any bench/debug APK (`scripts/device_bench.sh run ...
+<restore-apk>`), and keep the permission per device in the project memory note.
 
 ## 5. Android has no command line: static args + boot buttons
 

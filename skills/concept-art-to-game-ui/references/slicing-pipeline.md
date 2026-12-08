@@ -3,6 +3,12 @@
 Reference implementation: `PolyDock: art-src/tennis_brothers/ui_slices/slice_concepts.py`
 (733 lines, project-specific). Generic, spec-driven version: `scripts/slice_ui.py`.
 
+> **Use only when the painting has the pixels** (every element ≤ 1.0x on the largest target
+> screen). PolyDock's slices from 1376x768 AI concepts were all replaced after QA3: cut legs from
+> a single "feet line" mask, floating 90 px heads drawn at 168 px, inpainting ghosts, 9-slice
+> centres stretched up to 13x. See [`concept-art-as-reference.md`](concept-art-as-reference.md)
+> for the rebuild route; the recipes below still serve high-res art and one-off plates.
+
 ## Contents
 1. Environment and determinism
 2. Measuring rects

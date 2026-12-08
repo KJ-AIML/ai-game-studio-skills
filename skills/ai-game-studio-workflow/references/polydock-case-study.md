@@ -77,6 +77,37 @@ color, chrome stays quiet").
   or "room full" for 6–10 s; no auto-reconnect. After fixes: C4b 31.6 s → ~20 ms; drop detection
   9.1 s → ~5 s; same slot on rejoin.
 
+## Day 2 (2026-12-08): v0.7.1 → Tennis Brothers 0.9.7 + platform shell
+
+About 80 commits in one day, after the owner played v0.7.0 and reviewed the platform UI.
+
+| Time | Event | Commits |
+| --- | --- | --- |
+| 13:36 | ADR 0012 platform shell (Proposed), SDK 1.2.0 additive, protocol v2, E8 tokens | `aab3061`, `487ccf3`, `4f3a339` |
+| 14:21 | E8 phone + tablet shell built and reviewed | `9374e8c`, `ce32700`, `b567ccc` |
+| 14:28 | Owner: "nothing like my UI references". Refs saved as spec for the first time | `b70cbc5` |
+| 14:50–14:58 | Three clickable prototypes (A Dark Library, B Store, C Cozy Library), served on the LAN | `e415a88`, `800e261`, `5c25be1` |
+| 15:00 | Owner picks A + iOS Liquid Glass | `08be2db` |
+| 15:03 | QA3 graphics audit: the sliced front end is blurred 1.4–2.8x, every select animal missing a leg/foot, fake buttons | `1ae97a3` |
+| 15:17 | Liquid Glass spike on the owner's phone: +1.3–1.8 ms GPU for 6 elements | `71c627f` |
+| 15:23–16:04 | A·Glass → A·Glass Alive (motion) → v2 dark graphite (owner: "is it really that white?" + Control Center / Letterboxd refs) | `a579e68`, `dce7df3`, `d18a6eb` |
+| 15:36–15:50 | Crisp UI rebuild (0.8.3), 3D character select (0.9.0–0.9.2) in parallel | `30dbbb0`, `da2c15a`, `8c031ad`, `949deee` |
+| 16:01 | Scripted Blender 3D title background: owner rejected ("PS2"), parked | `c294661` |
+| 16:11 | Owner approves A·Glass Alive v2; sends a painted title background | `eac12c4` |
+| 20:45–20:56 | Owner's painted plates 2720x1530 → Real-ESRGAN 4x, alive (Ken Burns, lamp, leaves) | `4f57452`, `174035f` |
+| 20:54–21:15 | ui_kit glass + motion in core, tablet shell + phone in v2, captures vs prototype | `a5c7f3e`, `0865fb4`, `515d5e8`, `c2c2393` |
+| 21:12 | Clay look-dev pass with numbers vs concept (0.9.6), camera framing study → 0.9.7 | `def3adc`, `b305976` |
+| 21:38 | Duplicate 0.9.2 CHANGELOG entries (parallel builders) disambiguated | `2993f08` |
+
+Day-2 lessons:
+1. Save owner refs the hour they arrive; without them reviewers optimise generic taste.
+2. A clickable prototype on the owner's phone converged in 4 iterations in an afternoon; static
+   pages had not converged in 7 rounds.
+3. Concept paintings are the look spec, not shippable pixels, unless they have the resolution.
+4. When the owner names a feeling ("too white", "hard, not like clay"), measure the reference and
+   the build and put both in the brief.
+5. Assign versions centrally when builders work in one game in parallel.
+
 ## Lessons that generalise
 
 1. Prove the pipeline on the device before the first feature; the device finds bugs the desktop

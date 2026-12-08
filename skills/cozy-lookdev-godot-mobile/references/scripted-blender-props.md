@@ -4,6 +4,18 @@ What works: environment props, set dressing and key-art dioramas built from a sm
 module. What does not: organic characters (they plateaued at 4/10 in PolyDock; use
 `image-to-3d-characters` from the owner's turnaround instead).
 
+Day-2 results (PolyDock 0.9.0–0.9.3):
+- **Worked:** a 3D character-select clubhouse built from the select paintings (plank floor and
+  walls, windows, racket rack, basket, barrel, plants, stumps), Cycles light baked into vertex
+  colours, camera and stumps solved from the paintings' pixel positions; the game's rigged
+  animals idle on the stumps. A "clay pass" on the parts made it read hand-made: generous
+  bevels, slight wobble and taper, wood knots, rounded rims, soft large-radius AO baked with the
+  light, a rug, hanging plants (77k tris, GPU ≈ 3.8 ms on the Mac at 2560x1600).
+- **Rejected:** the same kit for a title-screen backdrop ("looks like an old PS2 game"). For
+  pure backdrops ask the owner for a purpose-made painted plate instead; keep the Blender set
+  parked in the repo, not hooked.
+- Check props face the camera the right way (a stump top was facing down and showed the inside).
+
 Worked example: PolyDock commit `b2149d7 art: scripted stylized tennis-island diorama v2 with
 reusable Blender kit`:
 

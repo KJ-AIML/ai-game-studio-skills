@@ -134,8 +134,10 @@ skills" once; the bootstrap will take it from there.
 1. **Tell the agent what you want to make.** It loads `ai-game-studio-workflow`, reviews your idea
    doc critically (what the engine/OS can't actually do, what numbers it implies), and writes the
    corrections into docs before any code.
-2. **Give it your images.** Concept art, turnaround sheets, UI mockups are saved into the repo and
-   used as the spec, 1:1. Not "inspiration".
+2. **Give it your images.** Concept art, turnaround sheets, UI mockups and screenshots of apps you
+   like are saved into the repo and used as the spec, 1:1. Not "inspiration", and no reviewer's
+   taste rule overrides them. For app/platform UI you get 2–3 clickable prototypes to try on your
+   own phone before anything is built.
 3. **Foundation and a toolchain smoke test on real devices** before features.
 4. **Parallel builders, each owning specific files.** Briefs name the skill each agent must load.
 5. **Independent reviewers score each result (target 8/10)** against your references. Findings go
@@ -157,7 +159,8 @@ skills" once; the bootstrap will take it from there.
   hygiene with many agents, QA rounds, releases, talking to a non-technical owner. Brief templates
   included. Engine-agnostic.
 - **game-qa-agents**: QA done by agents: probe scenes, metrics catalogue, soak and network stress,
-  device soak, report and re-test templates, mutation checks.
+  device soak, graphics audit (upscale factors, 200 % crops, fake UI), report and re-test
+  templates, mutation checks.
 
 **Platform and gameplay**
 - **godot-android-motion-platform**: tablet host + phones as 100 Hz motion controllers in Godot 4
@@ -172,9 +175,12 @@ skills" once; the bootstrap will take it from there.
 - **shared-character-rig-pipeline**: one skeleton and code-authored clip set for many characters
   in headless Blender, IK run cycles without foot slide, GLB → Godot, racket contact API.
 - **cozy-lookdev-godot-mobile**: painterly look from concept art at 60 FPS on a mid-range tablet:
-  toon/outline/foliage shaders, numeric look-dev loop, draw-call and GPU playbook.
-- **concept-art-to-game-ui**: painted UI concepts → sliced sprites + live text + hotspots,
-  verified by overlay; anti-"AI slop" rules for shell UI.
+  toon/outline/foliage shaders, numeric look-dev loop, clay/soft look pass, camera framing fit,
+  draw-call and GPU playbook.
+- **concept-art-to-game-ui**: painted UI concepts → 1:1 game UI (slice only when the painting
+  has the pixels, otherwise rebuild crisp in code / 3D / painted plates), verified by overlay;
+  platform UI as clickable LAN prototypes on the owner's phone; Liquid Glass shader + spring
+  motion kit for Godot.
 
 **Audio**
 - **procedural-game-audio**: synthesized SFX and music in Python (no license risk), loudness

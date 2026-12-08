@@ -16,8 +16,9 @@ tests) in about 24 hours of wall time with this loop. The full sequence and numb
 The owner's two rules that override everything else in this skill:
 
 1. **The owner's images are the spec, 1:1.** Not inspiration. Every drift from them (human
-   characters instead of the drawn animals, primitive "blobby" models, AI-slop UI colors) produced
-   the strongest negative feedback of the project.
+   characters instead of the drawn animals, primitive "blobby" models, AI-slop UI colors, a
+   platform UI "de-slopped" away from the owner's screenshots) produced the strongest negative
+   feedback of the project. Generic taste rules never override a reference.
 2. **Never work alone or serially when the work splits.** Builders in parallel, an independent
    reviewer always ("อย่าทำคนเดียว", "Bro multi task").
 
@@ -105,8 +106,27 @@ connect). Get the owner to touch the slice; "โอเคมาก" on real swin
 ## 4. Owner references are the spec
 
 - Save every image the owner sends **immediately** into `docs/design/concept-art/<date>-<topic>/`
-  and commit it (`a9a9209 art(tennis_brothers): owner concept art incl. main menu and box cover
-  (source of truth)`). If it is used as real art, also copy it into the game's own folder.
+  (paintings) or `docs/design/references/<surface>/` (screenshots of other products) with a
+  README line per image saying what in it is spec, and commit it (`a9a9209 art(tennis_brothers):
+  owner concept art incl. main menu and box cover (source of truth)`). If it is used as real
+  art, also copy it into the game's own folder. Links the owner sends (design-language docs,
+  repos) go in the same README.
+- **Reviewers score against the owner's refs, and generic taste rules (anti-slop, "quiet
+  chrome", "one accent") never override a ref.** PolyDock's platform UI went E2 → E8 under
+  reviewer de-slop rules, scored 4 → 8/10, and the owner rejected it: "nothing like the
+  references I gave you". The refs had never been saved, so no reviewer had them.
+- **Platform/onboarding UI: show 2–3 clickable prototypes before building.** HTML, served over
+  the home LAN, opened by the owner on their own phone and tablet; iterate the pick in new
+  folders, build only the approved one (`concept-art-to-game-ui` §7). PolyDock went A → A·Glass
+  → A·Glass Alive → v2 (approved) in one afternoon after a week of static pages.
+- **AI-generated concept art is a reference, not an asset.** Slicing 1376x768 paintings into
+  the game produced cut legs, floating heads, ghosted plates and 1.4–2.8x blur (QA3). Rebuild UI
+  crisp in code; ask the owner for purpose-made high-res painted plates for backgrounds
+  (upscaled with Real-ESRGAN 4x); use 3D sets where the subject is the 3D characters. A scripted
+  Blender title set was rejected as "PS2" (`concept-art-to-game-ui`
+  `references/concept-art-as-reference.md`).
+- When the owner says a value is wrong ("too white", "too hard"), ask for or find a reference
+  and **measure** it (pixel values, luma/saturation), then put the numbers in the brief.
 - Cite the exact file paths in every builder and reviewer brief. A brief without reference paths
   produces the builder's taste, not the owner's.
 - Every visual round ends with a **side-by-side capture vs the concept** committed under
@@ -172,7 +192,9 @@ fails, then restore. A test that passes with the bug present is not acceptance.
 
 ## 8. Pivots are normal: redirect, stop, record
 
-PolyDock pivots in one day: human brothers → cozy animals; UI A → dark library E → E2…E8 de-slop;
+PolyDock pivots in one day: human brothers → cozy animals; UI A → dark library E → E2…E8 de-slop
+(day 2: rejected, back to the owner's refs via clickable prototypes → A·Glass Alive v2); sliced
+2D front end → crisp code-drawn kit + 3D character select + owner-painted plates;
 one animal → four; modes chosen before characters; far-side mirror controls. For each:
 
 1. Decide what running agents are now wasting effort. Redirect the salvageable ones with
@@ -214,6 +236,14 @@ a session. Essentials:
 - **Run the tests yourself before committing an agent's work.** Its "tests pass" can be stale
   because other agents edited shared files after it ran. Conversely, expect temporary red while
   another agent is mid-edit: identify whose files fail before blaming the work you are committing.
+- **Commit only what you mean to.** Another agent (or the owner) may have staged files; `git
+  commit` ships everything in the index. Check `git diff --cached --stat` and use
+  `git commit -- <paths>` or `git restore --staged <other>` first. PolyDock shipped other
+  agents' staged files inside an unrelated commit this way.
+- **The coordinator assigns version numbers.** Two parallel builders on one game both bumped
+  0.9.1 → 0.9.2 (UI kit and select clubhouse) and the CHANGELOG got two `0.9.2` entries (fixed
+  by `2993f08` disambiguating them). Put the exact target version in each brief, or tell
+  builders not to bump and bump at commit time in commit order.
 - Game fixes bump the game's patch version and add a CHANGELOG line; public SDK changes bump
   `SDK_VERSION` and the contract doc; reference QA IDs in fix subjects
   (`fix(tennis_brothers): QA1-05/06/07 — IK run cycles, scale-aware run rate, layered legs`).
@@ -244,9 +274,19 @@ the `game-qa-agents` skill. Sequence that worked:
 
 ## 12. Safety on shared machines and devices
 
-- **Never disrupt the owner's play session.** Before installing or launching on a device, check the
-  foreground app (`adb shell dumpsys activity activities | grep -i <package>`). If the owner is
-  playing, wait or ask.
+- **Never disrupt the owner's play session**, unless the owner explicitly allowed it for that
+  device. Before installing or launching, check the foreground app (`adb shell dumpsys activity
+  activities | grep -i <package>`); if the owner is playing, wait or ask. PolyDock's owner later
+  allowed agents to test on their phone without asking ("just test, I'm only playing"): record
+  such permissions per device in memory, and **always reinstall the latest normal build
+  afterwards** (bench/debug APKs replace the app).
+- **Windowed captures pop up on the owner's screen.** Godot captures must run windowed (headless
+  has no GPU), so look-dev/QA agents open windows that steal focus on the owner's Mac. Warn the
+  owner before a capture batch ("windows will flash for ~5 min"), keep windows small, and
+  batch captures instead of trickling them.
+- Bench a debug scene on the device from a **separate git worktree** (main scene swapped, export
+  filter opened) so the main tree and `project.godot` stay untouched
+  (`godot-android-motion-platform` `scripts/device_bench.sh`).
 - Wi-Fi adb drops when the daemon restarts or the screen locks; wait ~8 s for mDNS or
   `adb connect ip:port`. If Wireless debugging is off, ask the owner; do not port-scan or retry in
   a loop for an hour (QA2 spent 55 minutes blocked; record it as "not tested" instead).
@@ -256,9 +296,12 @@ the `game-qa-agents` skill. Sequence that worked:
 
 ## 13. Rate limits, session ends, memory
 
-- Agents can stop mid-task (rate limit, session end). Their edits stay in the tree. Resume the
-  same agent with SendMessage: "Check your partial work in <paths> against your brief, finish, and
+- Agents can stop mid-task (rate limit, **session end**: closing or pausing the coordinator's
+  session stops every running sub-agent). Their edits stay in the tree, uncommitted. After a
+  resume, first `git status` / `git diff --stat` per agent's owned paths, then resume the same
+  agent with SendMessage: "Check your partial work in <paths> against your brief, finish, and
   report." Starting a fresh agent loses its context and often redoes or conflicts with the work.
+  Commit finished areas before a planned pause so less is left in flight.
 - Before a pause, write a project-state memory note: version shipped, what is done, open streams
   with owners, next steps, device quirks (PolyDock's `polydock-project-state.md`). Save owner
   feedback about *how to work* as its own memory note (PolyDock's `feedback-multi-agent-review.md`).
@@ -287,6 +330,11 @@ and never claim a result you did not see (a pending agent is "still running").
 - Marking an ADR Accepted before its implementation is reviewed, then editing it in place.
 - Committing editor reformatting (`project.godot`) mixed into a feature commit.
 - Hand-scripting organic art when the owner can supply turnarounds.
+- Owner refs not saved in the repo; reviewers applying taste rules instead of the refs.
+- Building platform UI from static pages without the owner trying clickable prototypes.
+- Slicing low-res AI concept paintings into shipped UI; fake buttons and stats.
+- Parallel builders bumping the same version; committing someone else's staged files.
+- Windowed capture batches without warning the owner; leaving a bench APK installed.
 
 ## Related skills (load in builder/reviewer briefs when the work matches)
 

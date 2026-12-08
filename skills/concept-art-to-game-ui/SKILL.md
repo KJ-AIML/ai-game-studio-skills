@@ -1,33 +1,44 @@
 ---
 name: concept-art-to-game-ui
-description: "Use when an owner or art director hands over painted UI concept images (menus, character select, HUD, results) and the real game UI must match them 1:1: slicing painted buttons, frames and signs into sprites at their painted positions, cleaning plates for dynamic text, hotspots with hover/focus/press feedback, live text in a matching font, fitting 16:9 art onto 3:2 or other aspects, caching a HUD into one texture, and proving the match with side-by-side and diff captures. Also when designing platform/shell UI (library, lobby, onboarding, pause, disconnect, results) as HTML concept pages before building, when text must read from a sofa on a tablet or TV, when phones act as remotes (tilt or d-pad, A/B), or when a reviewer scores UI rounds against reference images. Godot 4 worked example; engine-agnostic method."
+description: "Use when an owner or art director hands over painted UI concept images (menus, character select, HUD, results) and the real game UI must match them 1:1: deciding per element whether to slice the painting (only when it shows at <= 1.0x on the largest screen), rebuild it crisp in code (SDF boards, vector icons, 3D-rendered portraits, 3D character select) or ask for a purpose-made painted plate (Real-ESRGAN upscaled backgrounds); hotspots with hover/focus/press feedback, live text in a matching font, fitting 16:9 art onto 3:2, caching a HUD into one texture, and proving the match with side-by-side and diff captures. Also when designing platform/shell UI (library, lobby, onboarding, pause, results) from the owner's reference screenshots as 2-3 clickable HTML prototypes served over the home LAN for the owner to try on their phone and tablet, when the owner wants Apple-style Liquid Glass in Godot (shader, costs, dark graphite tuning, spring motion), when UI looks blurry, cut out or fake, when text must read from a sofa, when phones act as remotes, or when a reviewer scores UI rounds against reference images. Godot 4 worked example; engine-agnostic method."
 license: MIT
 ---
 
 # Concept art to game UI (1:1)
 
-The owner's painted images are the spec, not inspiration. The fastest way to match a painting 1:1
-is to make the painting the UI: cut every painted element out of it at its painted position,
-put live text and state on top, and verify by overlaying the build on the painting. Drawing a
-"similar" UI from StyleBoxes or vector shapes always drifts, and drift from the owner's images
-is what draws the strongest negative feedback.
+The owner's images are the spec, not inspiration, and **reviewers score against the owner's
+images, never against generic taste rules** (anti-slop, "quiet chrome"): PolyDock's platform UI
+drifted E2 → E8 under such rules and the owner rejected it as "nothing like my references".
+Two routes reach 1:1:
+
+- **Slice the painting** when it has the pixels: every element shows at ≤ 1.0x upscale on the
+  largest target screen. Cut it at its painted position, put live text on top, verify by overlay.
+- **Rebuild crisp** when it does not (AI concepts are usually ~1376x768): the painting becomes
+  the look spec; boards/icons are drawn in code, portraits and character screens come from the
+  real 3D models, backgrounds are purpose-made painted plates upscaled to the screen. PolyDock's
+  sliced front end failed QA3 with cut legs, floating heads, ghosted plates and 1.4–2.8x blur.
+  Decision table: [`references/concept-art-as-reference.md`](references/concept-art-as-reference.md).
+
+Drawing a "similar" UI from generic StyleBoxes still drifts; either route must end in a
+side-by-side against the owner's image.
 
 Worked example throughout: **PolyDock / Tennis Brothers** (Godot 4.7 Mobile, Xiaomi Pad 7 3:2
 tablet as the shared screen, phones as motion remotes). Paths are cited as `PolyDock: path`.
 
 Related skills (load them, do not redo their work here):
 - `scenario-godot-ui` for Control/Theme/anchors/containers mechanics.
-- `kill-ai-slop` and `audit-ai-design-slop` for the full catalogue of AI-design tells.
+- `kill-ai-slop` and `audit-ai-design-slop` for the full catalogue of AI-design tells. They
+  never override an owner reference: if the refs use glass, gradients or pills, so does the UI.
 - `better-interface` (and `better-typography`, `better-accessibility`) for a general UI pass.
 
 ## 1. Two kinds of UI, two workflows
 
 | | Game UI from painted concepts | Platform / shell UI with no painting |
 | --- | --- | --- |
-| Source of truth | owner's images, pixel positions | HTML concept pages you design, then the owner picks |
-| Build method | slice → plate → hotspots → text overlay → nav → verify | variants as HTML pages + screenshots → review loop → Theme |
-| Failure mode | drift (re-drawn "similar" buttons, wrong font, moved items) | AI slop, then "tasteful SaaS", then missing flows |
-| Reference | sections 2–6, `references/slicing-pipeline.md`, `references/godot-implementation.md` | section 7, `references/platform-ui-design-process.md` |
+| Source of truth | owner's images, pixel positions | owner's reference screenshots (saved in the repo), then the prototype the owner approved |
+| Build method | slice (if ≤ 1.0x) or rebuild crisp → hotspots → text overlay → nav → verify | 2–3 clickable HTML prototypes on the owner's phone → iterate → engine build vs prototype shots |
+| Failure mode | drift (re-drawn "similar" buttons, wrong font), or blur/cut-outs from slicing a low-res painting | drift away from the refs under generic taste rules, AI slop, missing flows |
+| Reference | sections 2–6, `references/concept-art-as-reference.md`, `references/slicing-pipeline.md`, `references/godot-implementation.md` | section 7, `references/clickable-prototypes.md`, `references/liquid-glass-godot.md`, `references/platform-ui-design-process.md` |
 
 Decide the split explicitly and write it down (PolyDock ADR 0007: the platform knows slot, slot
 color, name and handedness only; characters and their pick screen belong to the game; ADR 0008:
@@ -50,6 +61,12 @@ the game's own painted main menu picks the mode, the platform has no mode page).
 5. Write the target device numbers: aspect, physical size, viewing distance (section 6).
 
 ## 3. Slice the painting (offline, deterministic, re-runnable)
+
+**Gate first:** compute the on-screen upscale of every element at the largest target resolution
+(`game-qa-agents` `scripts/upscale_audit.py`). Anything > 1.0x: rebuild instead
+([`references/concept-art-as-reference.md`](references/concept-art-as-reference.md)). Never mask
+organic subjects with a single cut line (QA3-01: every animal lost a leg or foot); inspect every
+mask at 200 % on magenta.
 
 One generator script owns all UI art and a generated layout file. Run it again whenever the
 concept changes; never hand-edit its outputs.
@@ -143,23 +160,30 @@ Full code patterns in [`references/godot-implementation.md`](references/godot-im
 - **Per-character portraits** everywhere a face appears (HUD ring, mini rows, meters, results);
   QA1-11 shipped the red panda for every animal.
 
-## 7. Platform UI with no painting: design as HTML pages first
+## 7. Platform UI: owner refs → clickable prototypes → build
 
-Full process in [`references/platform-ui-design-process.md`](references/platform-ui-design-process.md);
-starting file [`assets/concept-page-template.html`](assets/concept-page-template.html).
+Process and tooling: [`references/clickable-prototypes.md`](references/clickable-prototypes.md);
+older static-page method and rubrics: [`references/platform-ui-design-process.md`](references/platform-ui-design-process.md).
 
-1. 4–5 contrasting directions, each one self-contained HTML page with every screen at device
-   resolution, the design rationale on top and tokens at the bottom; screenshot full-page with
-   headless Chrome. Owner picks a direction; iterate the chosen one as E2, E3 ... in new files,
-   keeping old ones as decision history.
-2. De-slop, then avoid the **tasteful SaaS trap**: content (game art, characters, celebrations)
-   carries the color and life; chrome stays quiet and warm; one accent, used on one thing.
-3. Kids and families: looped Thai (IBM Plex Sans Thai Looped) for all Thai text; short copy;
-   safety screens that are actionable ("2 arm lengths apart", "no strap? hold with two hands,
-   swing gently"), shown before every match, skippable.
-4. Flow completeness checklist (pause, controller lost, results, exit, first run, full room,
-   low battery, app update, permissions denied) before calling a spec final.
-5. Independent review every round, scored /10 against the references.
+1. **Save every reference screenshot the owner sends the same hour** into
+   `docs/design/references/<surface>/` with a README line per image (what it shows, which parts
+   are spec). PolyDock's first platform refs were never saved; seven rounds later nobody was
+   scoring against them.
+2. Build **2–3 options as clickable HTML prototypes** (same flows, different looks), phone and
+   tablet flows in one file, deep links per screen, demo controls for other players. Serve over
+   the home LAN (`scripts/serve_lan.sh`); the owner tries them on the real phone and tablet.
+3. The owner picks and redirects in a sentence; iterate in new folders (PolyDock: A → A·Glass →
+   A·Glass Alive → A·Glass Alive v2 in one afternoon). When the owner says a value is wrong
+   ("too white"), get a reference product and **measure** it.
+4. Capture every screen and 2–3 motion clips (`scripts/proto_capture.py`), measure contrast with
+   text removed (≥ 4.5:1) and frame time; then the owner approves one folder = the spec.
+5. Build in the engine 1:1 against the approved folder, side-by-side vs its shots at the same
+   stage size. Liquid Glass in Godot (shader, ≤ 6 elements, no glass on glass, dark graphite
+   values, springs): [`references/liquid-glass-godot.md`](references/liquid-glass-godot.md), code in
+   [`scripts/godot/glass/`](scripts/godot/glass/).
+6. Kids and families: looped Thai (IBM Plex Sans Thai Looped), short copy, actionable safety
+   screens, the flow checklist (pause, controller lost, results, exit, first run, full room, low
+   battery, permissions) before calling a spec final.
 
 ## 8. Verify like a reviewer, not like the builder
 
@@ -181,6 +205,10 @@ starting file [`assets/concept-page-template.html`](assets/concept-page-template
 ## 9. Checklist before handing a UI screen over
 
 - [ ] Idle screen overlays the concept with no solid areas in the abs diff.
+- [ ] Every image-derived element shows at ≤ 1.0x on the largest target screen; no cut-off
+      limbs, ghosted plates or 9-slice centres stretched > 2x (200 % crops checked).
+- [ ] No fake UI: every visible button works, every stat affects gameplay, nothing says
+      "coming soon".
 - [ ] Every interactive element: hover, phone focus, press, disabled/locked, sound, haptic.
 - [ ] Remote: tilt steps once per gesture, already-tilted phone does not step, swings ignored,
       first A shows the highlight, B undoes before it leaves.
@@ -196,12 +224,32 @@ starting file [`assets/concept-page-template.html`](assets/concept-page-template
 
 | Item | Value |
 | --- | --- |
-| Platform UI review rounds | 4 → 6 → 6 → 7 → 8/10: E2 4/10 ("a settings/finance app") ... E7 8/10; E8 final spec |
-| Concept pages | A–D, E, E2–E8 in `docs/design/onboarding-concepts/` (+ `index.html`, PNG per page) |
-| Game UI | front end sliced 1:1 (commit `0e84ba2`), HUD 1:1 + results (`41ebaee`) |
+| Platform UI review rounds | E2 → E8 scored 4 → 8/10 by reviewers, then **rejected by the owner** (drifted from the refs) |
+| Platform prototypes | A Dark Library / B Store / C Cozy Library → A·Glass → Alive → v2 approved the same day (`docs/design/onboarding-prototypes/`) |
+| Liquid Glass cost | first element ≈ 1.3–1.7 ms GPU on a phone, more elements ≈ free; ≤ 6 per screen, ≤ 3 lens |
+| QA3 slicing audit | 1.40x @1080p, 1.86x @2560x1600, 2.33x @3200x2136, 2.79x @4K; 9-slice centres up to 13x |
+| Crisp rebuild | `ui/kit/` SDF boards + vector leaves/icons + 3D portraits; HUD draw calls 6 → 4 |
+| Game UI | front end sliced 1:1 (commit `0e84ba2`, later replaced by the crisp rebuild), HUD 1:1 + results (`41ebaee`) |
 | HUD draw calls | ~210 → ~8 (cached strip) → ~5 (meter deco cached too, `538a003`) |
 | Tilt nav | enter 20°, exit 9°, anchor follow 0.8/s, yaw fade 0.45–0.75 |
 | Button feedback | hover 1.07, press 1.03, glow pulse 0.62 ± 0.28 at 5 rad/s |
 | Sofa rule | 0.156 mm/px, ≥ 40 px status, ≥ 56 px commands, 96 px main button |
 | HUD scale | 1.4x inside the 16:9 area; banner 0.8x of the menu sign |
 | UI QA bugs | QA1-11 portraits, QA1-12 name clip, QA1-13 stale banner text, QA1-15 signs over players, QA1-16 meter corners, QA1-23 winner score first, QA2-05 orphan TextureRect per `Stage.new(null)` |
+
+## Files in this skill
+
+| File | Open when |
+| --- | --- |
+| [`references/concept-art-as-reference.md`](references/concept-art-as-reference.md) | Deciding slice vs rebuild vs painted plate; QA3 failure list; asking the owner for plates |
+| [`references/slicing-pipeline.md`](references/slicing-pipeline.md) | Slicing a painting that has enough pixels |
+| [`references/godot-implementation.md`](references/godot-implementation.md) | Stage, sprite buttons, MSDF text, HUD cache code |
+| [`references/clickable-prototypes.md`](references/clickable-prototypes.md) | Platform/onboarding UI: prototypes on the owner's phone, LAN serving, shots and motion clips |
+| [`references/liquid-glass-godot.md`](references/liquid-glass-godot.md) | Liquid Glass in Godot: shader, measured cost, budgets, dark graphite values, springs |
+| [`references/platform-ui-design-process.md`](references/platform-ui-design-process.md) | Static concept pages, colour system, sofa math, kids typography, flow checklist, review rubric |
+| `scripts/slice_ui.py`, `assets/example-slice-spec.json` | Slicing from a JSON spec |
+| `scripts/compare_ui.py` | concept / build / overlay / diff strips |
+| `scripts/serve_lan.sh` | Serving prototypes to the owner's devices |
+| `scripts/proto_capture.py` | Screens and motion clips of prototypes with headless Chromium |
+| `scripts/godot/glass/` | `glass.gdshader`, `glass_panel.gd` (regular / clear / sheet), `spring.gd`, `sheet_drag.gd` |
+| `assets/concept-page-template.html` | Starting a static concept page |

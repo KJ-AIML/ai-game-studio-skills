@@ -1,6 +1,6 @@
 ---
 name: cozy-lookdev-godot-mobile
-description: "Use when a Godot 4 game must reach a painterly, cozy or stylized 3D look from concept art and still hold 60 FPS on a mid-range Android tablet or phone (Mobile renderer, Vulkan): soft toon or ramp lighting, painted shadows with colour, leaf-card bushes and trees, grass or court ground shaders with painted detail, AgX plus a color LUT grade, depth fog, glow, leaf dapple, inverted-hull outlines or an ink rim, a MultiMesh crowd that bobs, baked static shadows, merged static meshes. Also when the 3D looks CG, plastic, flat, candy-saturated or grey next to the concept; when a look-dev round needs numbers (luma, saturation, shadow hue) instead of opinions; when draw calls, foliage overdraw, outline passes or MSAA blow the GPU budget; when the first rally hitches on pipeline compiles; when choosing graphics tiers, adaptive render scale or the export shader baker."
+description: "Use when a Godot 4 game must reach a painterly, cozy or stylized 3D look from concept art and still hold 60 FPS on a mid-range Android tablet or phone (Mobile renderer, Vulkan): soft toon or ramp lighting, painted shadows with colour, leaf-card bushes and trees, grass or court ground shaders with painted detail, AgX plus a color LUT grade, depth fog, glow, leaf dapple, inverted-hull outlines or an ink rim, a MultiMesh crowd that bobs, baked static shadows, merged static meshes. Also when the 3D looks CG, plastic, flat, candy-saturated or grey next to the concept, or harder than a soft clay/plasticine painting (crushed darks, black outlines, banded terminator, flat surfaces); when fitting the gameplay camera lens and framing to a painting; when a look-dev round needs numbers (luma, saturation, shadow hue) instead of opinions; when draw calls, foliage overdraw, outline passes or MSAA blow the GPU budget; when the first rally hitches on pipeline compiles; when choosing graphics tiers, adaptive render scale or the export shader baker."
 license: MIT
 ---
 
@@ -113,6 +113,31 @@ gameplay legibility. Loop until the agreed bar. PolyDock look-dev scored 4 → 5
 the characters, fixed by image-to-3D from the owner's turnarounds (4/10 → 8/10), not by more
 environment shading. Identify the capping layer before another environment round.
 
+## 5b. Clay / "soft like the painting" pass
+
+When the owner says the render looks harder than the concept ("like clay", "softer"), measure
+before tuning: `scripts/softness_metrics.py` adds edge hardness, outline darkness and flat-area
+micro-detail to the tone/palette stats. PolyDock's diagnosis: crushed darks (character p05 29 vs
+73), ink-black outlines (L 45–52 vs 68), candy chroma (0.61 vs 0.40), a 2-tone terminator, flat
+ground (detail 2.4 vs 6.6), clipped highlights; the concept was **not** blurrier (strong-edge
+sharpness equal). Fixes, all ≤ +0.1 ms GPU on a phone and 0 extra draw calls:
+
+- one wide soft ramp (no 2-tone step); coloured hemisphere fill (cool sky up, warm bounce down);
+  warm terminator scatter (0.1–0.22); broad low sheen (0.04–0.06);
+- softer cast shadows (PCF blur 2.0–2.2 per tier), contact AO baked or in an existing quad;
+- lighter, thinner warm-brown outlines (#6e4a38) with ±35 % width wobble and distance fade;
+- clay micro-detail (`clay_surface.gdshaderinc`, 1 noise fetch; UV space on skinned meshes);
+- mauve-shadow LUT, saturation 1.15 → 1.06, in-shader vignette 0.1 (no extra pass).
+
+Also fit the gameplay camera to the concept's framing (`scripts/camera_fit.py`: a longer lens,
+fov 27.5 → 20, flattened perspective like the painting). Full numbers, before/after table and
+the camera study: [`references/clay-pass.md`](references/clay-pass.md).
+
+Backgrounds: a scripted low-poly Blender set as a title backdrop was rejected by the owner
+("looks like a PS2 game"); owner-generated painted plates upscaled 4x won. Use 3D sets where the
+3D characters are the subject (character select), with this clay pass on top
+(`concept-art-to-game-ui` `references/concept-art-as-reference.md`).
+
 ## 6. Mobile performance playbook
 
 This is the one perf runbook for the skills in this repo (the motion-platform skill keeps only
@@ -175,13 +200,19 @@ foliage alpha-scissor overdraw, outline passes and MSAA.
 - [`references/stylization-stack.md`](references/stylization-stack.md): every layer, why, parameters.
 - [`references/perf-mobile.md`](references/perf-mobile.md): measured history, tiers, prewarm, probe procedure, budgets, thermal soak.
 - [`references/lookdev-review.md`](references/lookdev-review.md): metrics, PolyDock round table, reviewer rubric, round discipline.
+- [`references/clay-pass.md`](references/clay-pass.md): clay/soft look pass, measured diagnosis, parameters, before/after, camera framing study.
 - [`references/scripted-blender-props.md`](references/scripted-blender-props.md): building environment props and key-art dioramas with a scripted bpy kit (works for props, not for organic characters).
 - `scripts/image_stats.py`: concept vs capture metrics (table or JSON).
+- `scripts/softness_metrics.py`: edge hardness, outline colour/width, flat-area micro-detail (numpy, scipy).
+- `scripts/camera_fit.py`: fit camera height/distance/aim/fov to where world points sit in the concept.
 - `scripts/shaders/` (install to `res://render/shaders/`): `toon_light.gdshaderinc` (ramp light,
   baked+live shadows via `min()`), `soft_toon.gdshader` (ink rim + optional character block),
   `outline.gdshader`, `grass_ground.gdshader` + `court_paint.gdshaderinc` + `court_surface.gdshader`
   (painted ground and court lines), `leaf_cards.gdshader`, `crowd_multimesh.gdshader`,
-  `sky_backdrop.gdshader`.
+  `sky_backdrop.gdshader`, `clay_surface.gdshaderinc` (clay micro-detail/bump),
+  `baked_clay.gdshader` (light-baked rooms drawn unshaded with clay breakup). The clay uniforms in
+  `toon_light.gdshaderinc` (`hemi_fill`, `scatter_strength`, `sheen_strength`, `vignette`)
+  default to 0 = previous look.
 - `scripts/gd/`: `toon_materials.gd` (shared ramps/noise factory), `leaf_bush_builder.gd`,
   `leaf_atlas.gd`, `dapple_texture.gd`, `color_lut.gd`, `mesh_merger.gd`,
   `static_shadow_baker.gd`, `quality_tiers.gd`, `adaptive_scale.gd`, `pipeline_warmup.gd`,

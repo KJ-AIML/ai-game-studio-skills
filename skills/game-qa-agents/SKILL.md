@@ -1,6 +1,6 @@
 ---
 name: game-qa-agents
-description: "Use when QA-testing a game or interactive app with agents instead of (or before) human testers: gameplay and movement QA with probe scenes that autoplay the real game and log per-frame state, measuring hit/contact accuracy, foot sliding, characters gliding in non-locomotion poses, teammate collisions, rule correctness against geometry, bot difficulty via win rates, sounds and haptics per event; stability QA with desktop soak loops tracking memory and orphan nodes, network stress over loopback with packet loss, jitter, blackouts and reconnects, and on-device soak over adb (FPS and GPU p95, thermal, battery, logcat, pause/resume lifecycle). Also when writing or reviewing a QA report, filing reproducible bugs with seeds, running a re-test after fixes (fixed / partial / regressed), mutation-checking acceptance tests, or routing bugs to the agent that owns the area. Engine-agnostic with Godot 4 scripts included; worked example is PolyDock / Tennis Brothers QA1 and QA2."
+description: "Use when QA-testing a game or interactive app with agents instead of (or before) human testers: gameplay and movement QA with probe scenes that autoplay the real game and log per-frame state, measuring hit/contact accuracy, foot sliding, characters gliding in non-locomotion poses, teammate collisions, rule correctness against geometry, bot difficulty via win rates, sounds and haptics per event; stability QA with desktop soak loops tracking memory and orphan nodes, network stress over loopback with packet loss, jitter, blackouts and reconnects, and on-device soak over adb (FPS and GPU p95, thermal, battery, logcat, pause/resume lifecycle). Also when writing or reviewing a QA report, filing reproducible bugs with seeds, running a re-test after fixes (fixed / partial / regressed), mutation-checking acceptance tests, or routing bugs to the agent that owns the area. Also graphics QA when UI or art looks blurry, cut out or fake: asset inventory with upscale factors per resolution, 200 % nearest-neighbour crops, fake-UI audit (coming-soon buttons, stats with no effect). Engine-agnostic with Godot 4 scripts included; worked example is PolyDock / Tennis Brothers QA1, QA2 and QA3."
 license: MIT
 ---
 
@@ -108,6 +108,23 @@ Open [`references/stability-qa.md`](references/stability-qa.md) for protocols an
   app kill + relaunch; check the input stream rate recovers (PolyDock QA2-01: sensors never
   restarted after `onMainPause`).
 
+## 5b. Graphics QA (when it looks blurry, cut out or fake)
+
+Open [`references/graphics-qa.md`](references/graphics-qa.md). PolyDock QA3 found the sliced
+front end broken at every resolution (21 findings, 2 blockers) with four tools:
+
+1. Windowed captures of every screen and state at 1920x1080 and 2560x1600 (+ device; larger
+   sizes computed). Warn the owner: capture windows pop up on their screen.
+2. **Asset inventory with upscale factors** per resolution: `S x drawn / source`
+   ([`scripts/upscale_audit.py`](scripts/upscale_audit.py)); > 1.0x soft, > 1.5x broken
+   (PolyDock: 1.40x at 1080p up to 5.2x on 4K; 9-slice centres 13x).
+3. **200 % crops** with nearest-neighbour zoom ([`scripts/crop_zoom.py`](scripts/crop_zoom.py)) of
+   feet, cut-out edges, 9-slice seams, icons, text over art; sliced sprites on magenta at 4x.
+4. **Fake-UI audit**: press everything; flag "coming soon" buttons, stats nothing reads,
+   controls inert in some input mode, placeholder text.
+
+End with a rebuild (3D / code-drawn) vs hide vs keep table so the coordinator can route it.
+
 ## 6. Bug reports
 
 Template: [`templates/qa-report.md`](templates/qa-report.md); single entry:
@@ -182,9 +199,12 @@ metrics are testing).
 | [`references/metrics-catalog.md`](references/metrics-catalog.md) | Choosing/defining gameplay metrics and thresholds |
 | [`references/probe-patterns.md`](references/probe-patterns.md) | Building a probe for any engine; JSONL schema; analysis |
 | [`references/stability-qa.md`](references/stability-qa.md) | Soak, leaks, network stress, device soak, lifecycle |
+| [`references/graphics-qa.md`](references/graphics-qa.md) | Graphics audit: asset inventory, upscale factors, 200 % crops, fake UI |
 | [`templates/qa-report.md`](templates/qa-report.md) | Writing a QA report |
 | [`templates/bug-entry.md`](templates/bug-entry.md) | Filing one bug |
 | [`templates/retest-section.md`](templates/retest-section.md) | Appending a re-test |
 | `scripts/analyze_probe.py` | Computing metrics from any engine's JSONL |
 | `scripts/godot/*.gd` | Godot 4 probe, foot slide, soak, net stress, device soak, sfx logger, orphan repro |
 | `scripts/adb_device_soak.sh` | Android device soak sampling (thermal, battery, PSS, logcat) |
+| `scripts/upscale_audit.py` | Upscale factor per asset per resolution (SOFT / BROKEN marks) |
+| `scripts/crop_zoom.py` | Nearest-neighbour evidence crops (200–400 %) |

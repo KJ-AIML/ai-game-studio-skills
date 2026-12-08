@@ -28,12 +28,30 @@ group_uniforms toon_rim;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.92, 0.78, 1.0);
 uniform float rim_strength : hint_range(0.0, 2.0) = 0.35;
 uniform float rim_width : hint_range(0.01, 1.0) = 0.35;
+group_uniforms toon_clay;
+// Clay pass (references/clay-pass.md): coloured hemisphere fill (cool sky on
+// up-facing, warm ground bounce on down-facing shade), warm scatter on the terminator, a broad
+// low clay sheen, and a very light screen vignette applied by the surface shaders.
+uniform vec4 bounce_tint : source_color = vec4(0.98, 0.78, 0.62, 1.0);
+uniform float hemi_fill : hint_range(0.0, 1.0) = 0.0;     // 0 = flat shadow_tint fill (old)
+uniform vec4 scatter_color : source_color = vec4(1.0, 0.52, 0.36, 1.0);
+uniform float scatter_strength : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 sheen_color : source_color = vec4(1.0, 0.95, 0.86, 1.0);
+uniform float sheen_strength : hint_range(0.0, 0.5) = 0.0;
+uniform float sheen_power = 6.0;
+uniform float vignette : hint_range(0.0, 0.5) = 0.0;
 group_uniforms toon_paint;
 uniform sampler2D paint_noise : filter_linear_mipmap, repeat_enable;
 uniform float paint_noise_scale = 0.35;
 // Shifts the band edges by world-space noise so terminators look brushed, not CG-smooth.
 uniform float paint_noise_strength : hint_range(0.0, 0.5) = 0.12;
 group_uniforms;
+
+// Very light vignette, applied to ALBEDO by the surface shaders (no extra full-screen pass).
+vec3 clay_vignette(vec3 c, vec2 suv) {
+	vec2 d = (suv - 0.5) * vec2(1.25, 1.0);
+	return c * (1.0 - vignette * smoothstep(0.18, 0.62, dot(d, d)));
+}
 
 float toon_paint_value() {
 	vec2 p = v_world.xz * paint_noise_scale + vec2(v_world.y * 0.61, v_world.y * 0.37);
@@ -59,13 +77,30 @@ void light() {
 		cast_sh = min(cast_sh, 1.0 - static_shadow_strength * texture(static_shadow, suv).r);
 	}
 
-	float lit = texture(light_ramp, vec2(clamp(half_l, 0.01, 0.99), 0.5)).r * cast_sh;
+	float ramp_lit = texture(light_ramp, vec2(clamp(half_l, 0.01, 0.99), 0.5)).r;
+	float lit = ramp_lit * cast_sh;
 	vec3 lc = LIGHT_COLOR / PI;
 	float lum = dot(lc, vec3(0.2126, 0.7152, 0.0722));
 
 	DIFFUSE_LIGHT += lc * lit;
-	// Sky-tinted fill only where the sun does not reach.
-	DIFFUSE_LIGHT += shadow_tint.rgb * lum * shadow_tint_strength * (1.0 - lit);
+	// Sky-tinted fill only where the sun does not reach; with hemi_fill the shade facing the
+	// ground picks up a warm bounce instead (coloured ambient, not grey).
+	vec3 fill_col = shadow_tint.rgb;
+	if (hemi_fill > 0.0) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
+		fill_col = mix(fill_col, mix(bounce_tint.rgb, shadow_tint.rgb, smoothstep(0.2, 0.85, up)), hemi_fill);
+	}
+	DIFFUSE_LIGHT += fill_col * lum * shadow_tint_strength * (1.0 - lit);
+	// Warm light scattering through the soft terminator (clay / fur), peaks where lit ~ 0.5.
+	if (scatter_strength > 0.0) {
+		float tb = ramp_lit * (1.0 - ramp_lit) * 4.0;
+		DIFFUSE_LIGHT += lc * scatter_color.rgb * scatter_strength * tb * mix(0.4, 1.0, cast_sh);
+	}
+	// Broad, low clay sheen (not a CG hotspot).
+	if (sheen_strength > 0.0) {
+		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
+		SPECULAR_LIGHT += lc * sheen_color.rgb * sheen_strength * pow(nh, sheen_power) * cast_sh;
+	}
 
 #ifdef TOON_TRANSLUCENCY
 	// Sun shining through leaves when seen against the light.

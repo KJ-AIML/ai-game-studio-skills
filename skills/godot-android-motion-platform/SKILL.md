@@ -1,6 +1,6 @@
 ---
 name: godot-android-motion-platform
-description: "Use when building or debugging a 'big screen host + phones as motion controllers' platform in Godot 4.x on Android: Android toolchain setup (export templates, JDK 17, SDK/build-tools matching the template, the headless build-template install hang, export preset, Gradle build, release keystore / versionCode / AAB), a Kotlin Godot Android plugin v2 (100 Hz rotation vector + linear accel + gyro on a HandlerThread, packed sample drain, VibrationEffect patterns, MulticastLock, keep-screen-on, sensors not resuming after screen-off), LAN room discovery phones cannot see, ENet sessions (channels, throttle dropping packets, timeouts, ghost peers, 'room full' after relaunch, auto-reconnect), a binary sensor protocol, core / SDK / game-cartridge split, testing on real devices over Wi-Fi ADB (Xiaomi INSTALL_FAILED_USER_RESTRICTED), passing arguments to Android builds, and Godot 4.7 traps (enum named Button, lambdas capturing by value, Vector2i overflow)."
+description: "Use when building or debugging a 'big screen host + phones as motion controllers' platform in Godot 4.x on Android: Android toolchain setup (export templates, JDK 17, SDK/build-tools matching the template, the headless build-template install hang, export preset, Gradle build, release keystore / versionCode / AAB), a Kotlin Godot Android plugin v2 (100 Hz rotation vector + linear accel + gyro on a HandlerThread, packed sample drain, VibrationEffect patterns, MulticastLock, keep-screen-on, sensors not resuming after screen-off), LAN room discovery phones cannot see, ENet sessions (channels, throttle dropping packets, timeouts, ghost peers, 'room full' after relaunch, auto-reconnect), a binary sensor protocol, core / SDK / game-cartridge split, testing on real devices over Wi-Fi ADB (Xiaomi INSTALL_FAILED_USER_RESTRICTED), passing arguments to Android builds, benchmarking a debug scene on the device from a separate git worktree APK, and Godot 4.7 traps (enum named Button, lambdas capturing by value, Vector2i overflow)."
 license: MIT
 ---
 
@@ -165,8 +165,15 @@ Host rendering perf (probe, tiers, adaptive scale, prewarm, shader baker, therma
 [`../cozy-lookdev-godot-mobile/references/perf-mobile.md`](../cozy-lookdev-godot-mobile/references/perf-mobile.md).
 What is specific to this platform is the **controller phone**:
 
-- Controllers render a flat 2D UI only (no 3D, no glass blur) so the sensor thread and the network
-  keep their time slice.
+- Controllers render 2D UI only (no 3D) so the sensor thread and the network keep their time
+  slice. Liquid Glass on the phone UI turned out affordable (6 elements +1.3–1.8 ms GPU on a
+  Snapdragon 8 Elite phone, 120 FPS held; `concept-art-to-game-ui`
+  `references/liquid-glass-godot.md`), but re-check the 100 Hz send rate with it on, and drive
+  the glass light from `Input.get_gravity()` (angles only, never integrated acceleration).
+- **Bench on the device from a separate git worktree** (`scripts/device_bench.sh`): main scene
+  swapped to the probe, debug folders let into the export, the main tree untouched; collect the
+  probe's log lines, then reinstall the normal build. PolyDock ran before/after APKs for the
+  clay pass and the glass spike this way, two runs each (DVFS noise ≈ ±0.2 ms).
 - Measure the send rate on the phone (`sending 100 Hz`) and the windowed loss on the host **during
   a real match**, not only in the gyro sandbox.
 - Keep the phone screen on in a room and off outside it (battery); check battery temperature on
@@ -221,6 +228,7 @@ What is specific to this platform is the **controller phone**:
 | `scripts/godot/addon_motion_plugin/` | `plugin.cfg` + `export_plugin.gd` (packs the AAR) |
 | `scripts/godot/device_bridge.gd` | wrapper + desktop simulator + stall watchdog + axis mapping |
 | `scripts/godot/run_tests.gd`, `scripts/godot/test.sh` | headless test runner and the one-command check |
+| `scripts/device_bench.sh` | worktree bench APK (probe as main scene) → install → collect log lines → restore the normal build |
 
 Related: `motion-sports-gameplay` (swing detector, clock mapper, timing, contact, rules, bots),
 `game-qa-agents` (net stress, soak, probes), `cozy-lookdev-godot-mobile` (render kit and all host

@@ -4,6 +4,17 @@ For the parts of a product the owner has not painted: game library, lobby, onboa
 disconnect, results hand-off, phone controller screens. Worked example: PolyDock
 `docs/design/onboarding-concepts/` (A–D, E, E2–E8; `README.md`, `index.html`, one PNG per page).
 
+> **Read first (2026-12-08 lesson).** This file records the static-page process that took
+> PolyDock from concept E to E8, scored 4 → 8/10 by reviewers, and was then **rejected by the
+> owner**: each de-slop round removed what the owner's reference screenshots had (art-first
+> cards, tinted bottom sheets, a white "Play Now" pill, carousels) until it read as a settings
+> page. The refs had never been saved in the repo, so no reviewer scored against them.
+> Use the current process in [`clickable-prototypes.md`](clickable-prototypes.md): save refs →
+> 2–3 clickable prototypes on the owner's phone → iterate → build. The sections below remain
+> useful for sofa math, colour per player slot, kids typography, safety copy and flow
+> completeness. Sections 3–4 (slop checklist, "quiet chrome") apply **only where the owner's
+> refs say nothing**; a ref always wins.
+
 ## Contents
 1. Concept variants as HTML pages
 2. Picking and iterating a direction
@@ -57,8 +68,9 @@ removed from concept E:
 
 - [ ] cyan → magenta / blue → violet gradients (tabs, selected states)
 - [ ] radial glows in screen corners
-- [ ] glassmorphism / frosted blur panels (also GPU-expensive on mobile; ADR 0006 limited blur
-      to ≤ 2 panels on the tablet, none on phones, and E2 removed it)
+- [ ] glassmorphism / frosted blur panels **unless the owner's refs ask for it** (PolyDock later
+      adopted iOS Liquid Glass on the owner's request; cost and budget in
+      [`liquid-glass-godot.md`](liquid-glass-godot.md))
 - [ ] blue-black "premium dark" neutrals → warm graphite (3 solid levels)
 - [ ] pills/capsules on everything → capsule only for the primary button
 - [ ] neon green with several meanings → green = ready/connected only
@@ -199,7 +211,8 @@ signal) and need an SDK version bump.
   Game UI sliced from paintings needed fewer rounds; its review found behaviour bugs instead
   (tilt drift, auto-repeat, axis flip, swing-to-browse, B kicking everyone out, MSDF, audio bus).
 
-Rubric (score each 0–2, total /10):
+Rubric (score each 0–2, total /10; the reviewer opens the owner's refs first, and a round that
+drifts from them cannot pass however clean it looks):
 1. **Fidelity:** matches the owner's references / chosen direction; nothing drifted.
 2. **Legibility:** sofa sizes met; contrast ≥ 4.5:1; kids can read it.
 3. **Flow:** every state in section 9 exists; one obvious next action per screen.

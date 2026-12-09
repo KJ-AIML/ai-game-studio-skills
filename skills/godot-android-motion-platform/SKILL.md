@@ -1,6 +1,6 @@
 ---
 name: godot-android-motion-platform
-description: "Use when building or debugging a 'big screen host + phones as motion controllers' platform in Godot 4.x on Android: Android toolchain setup (export templates, JDK 17, SDK/build-tools matching the template, the headless build-template install hang, export preset, Gradle build, release keystore / versionCode / AAB), a Kotlin Godot Android plugin v2 (100 Hz rotation vector + linear accel + gyro on a HandlerThread, packed sample drain, VibrationEffect patterns, MulticastLock, keep-screen-on, sensors not resuming after screen-off), LAN room discovery phones cannot see, ENet sessions (channels, throttle dropping packets, timeouts, ghost peers, 'room full' after relaunch, auto-reconnect), a binary sensor protocol, core / SDK / game-cartridge split, testing on real devices over Wi-Fi ADB (Xiaomi INSTALL_FAILED_USER_RESTRICTED), passing arguments to Android builds, benchmarking a debug scene on the device from a separate git worktree APK, and Godot 4.7 traps (enum named Button, lambdas capturing by value, Vector2i overflow)."
+description: "Use when building or debugging a 'big screen host + phones as motion controllers' platform in Godot 4.x on Android: Android toolchain and export setup (templates, JDK 17, SDK, Gradle, keystore, AAB), a Kotlin Godot Android plugin v2 for 100 Hz sensors and haptics, LAN room discovery phones cannot see, ENet sessions (timeouts, ghost peers, 'room full', auto-reconnect), a binary sensor protocol, the core / SDK / game-cartridge split, testing on real devices over Wi-Fi ADB, on-device benchmarks, and Godot 4.7 traps (enum named Button, lambda captures, Vector2i overflow)."
 license: MIT
 ---
 
@@ -15,6 +15,12 @@ zero to a playable 4-player tennis game in ~24 h). Gameplay on top of the motion
 
 Worked example paths below are PolyDock's (`app/core/...`, `android-plugin/...`); swap in your
 own names. Numbers are measured, not guessed: keep them as defaults until you measure yours.
+
+## When this skill applies (full trigger list)
+
+The front-matter description is kept under the 1024-character limit of the skill spec; this is the complete list it summarises.
+
+Use when building or debugging a 'big screen host + phones as motion controllers' platform in Godot 4.x on Android: Android toolchain setup (export templates, JDK 17, SDK/build-tools matching the template, the headless build-template install hang, export preset, Gradle build, release keystore / versionCode / AAB), a Kotlin Godot Android plugin v2 (100 Hz rotation vector + linear accel + gyro on a HandlerThread, packed sample drain, VibrationEffect patterns, MulticastLock, keep-screen-on, sensors not resuming after screen-off), LAN room discovery phones cannot see, ENet sessions (channels, throttle dropping packets, timeouts, ghost peers, 'room full' after relaunch, auto-reconnect), a binary sensor protocol, core / SDK / game-cartridge split, testing on real devices over Wi-Fi ADB (Xiaomi INSTALL_FAILED_USER_RESTRICTED), passing arguments to Android builds, benchmarking a debug scene on the device from a separate git worktree APK, and Godot 4.7 traps (enum named Button, lambdas capturing by value, Vector2i overflow).
 
 ## 0. Decide these before writing code
 

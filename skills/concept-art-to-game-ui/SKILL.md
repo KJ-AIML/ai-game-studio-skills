@@ -1,6 +1,6 @@
 ---
 name: concept-art-to-game-ui
-description: "Use when an owner or art director hands over painted UI concept images (menus, character select, HUD, results) and the real game UI must match them 1:1: deciding per element whether to slice the painting (only when it shows at <= 1.0x on the largest screen), rebuild it crisp in code (SDF boards, vector icons, 3D-rendered portraits, 3D character select) or ask for a purpose-made painted plate (Real-ESRGAN upscaled backgrounds); hotspots with hover/focus/press feedback, live text in a matching font, fitting 16:9 art onto 3:2, caching a HUD into one texture, and proving the match with side-by-side and diff captures. Also when designing platform/shell UI (library, lobby, onboarding, pause, results) from the owner's reference screenshots as 2-3 clickable HTML prototypes served over the home LAN for the owner to try on their phone and tablet, when the owner wants Apple-style Liquid Glass in Godot (shader, costs, dark graphite tuning, spring motion), when UI looks blurry, cut out or fake, when text must read from a sofa, when phones act as remotes, or when a reviewer scores UI rounds against reference images. Godot 4 worked example; engine-agnostic method."
+description: "Use when painted UI concept images (menus, character select, HUD, results) must become real game UI that matches them 1:1: deciding per element whether to slice the painting, rebuild it crisp in code (SDF boards, vector icons, 3D portraits) or ask for a painted plate; hotspots, live text in a matching font, fitting 16:9 art onto 3:2, and proving the match with diff captures. Also when designing platform/shell UI (library, lobby, onboarding, pause, results) as clickable HTML prototypes from reference screenshots, for Apple-style Liquid Glass in Godot, when UI looks blurry, cut out or fake, when text must read from a sofa, when phones act as remotes, or when reviewers score UI rounds against reference images. Godot 4 worked example; engine-agnostic method."
 license: MIT
 ---
 
@@ -30,6 +30,12 @@ Related skills (load them, do not redo their work here):
 - `kill-ai-slop` and `audit-ai-design-slop` for the full catalogue of AI-design tells. They
   never override an owner reference: if the refs use glass, gradients or pills, so does the UI.
 - `better-interface` (and `better-typography`, `better-accessibility`) for a general UI pass.
+
+## When this skill applies (full trigger list)
+
+The front-matter description is kept under the 1024-character limit of the skill spec; this is the complete list it summarises.
+
+Use when an owner or art director hands over painted UI concept images (menus, character select, HUD, results) and the real game UI must match them 1:1: deciding per element whether to slice the painting (only when it shows at <= 1.0x on the largest screen), rebuild it crisp in code (SDF boards, vector icons, 3D-rendered portraits, 3D character select) or ask for a purpose-made painted plate (Real-ESRGAN upscaled backgrounds); hotspots with hover/focus/press feedback, live text in a matching font, fitting 16:9 art onto 3:2, caching a HUD into one texture, and proving the match with side-by-side and diff captures. Also when designing platform/shell UI (library, lobby, onboarding, pause, results) from the owner's reference screenshots as 2-3 clickable HTML prototypes served over the home LAN for the owner to try on their phone and tablet, when the owner wants Apple-style Liquid Glass in Godot (shader, costs, dark graphite tuning, spring motion), when UI looks blurry, cut out or fake, when text must read from a sofa, when phones act as remotes, or when a reviewer scores UI rounds against reference images. Godot 4 worked example; engine-agnostic method.
 
 ## 1. Two kinds of UI, two workflows
 

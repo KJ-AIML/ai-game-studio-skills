@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (2026-12-09)
+
+- Front-matter descriptions of `game-qa-agents`, `concept-art-to-game-ui`,
+  `godot-android-motion-platform` and `cozy-lookdev-godot-mobile` shortened below the
+  1024-character limit of the skill spec (hosts may truncate or reject longer ones). Trigger
+  words are kept; the full trigger list moved into a "When this skill applies" section of each
+  `SKILL.md`.
+
 ## 1.1.0 (2026-12-08)
 
 Lessons from PolyDock day 2 (Tennis Brothers 0.7.1 → 0.9.7, platform shell in A·Glass Alive v2).

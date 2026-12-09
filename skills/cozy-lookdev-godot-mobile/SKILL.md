@@ -1,6 +1,6 @@
 ---
 name: cozy-lookdev-godot-mobile
-description: "Use when a Godot 4 game must reach a painterly, cozy or stylized 3D look from concept art and still hold 60 FPS on a mid-range Android tablet or phone (Mobile renderer, Vulkan): soft toon or ramp lighting, painted shadows with colour, leaf-card bushes and trees, grass or court ground shaders with painted detail, AgX plus a color LUT grade, depth fog, glow, leaf dapple, inverted-hull outlines or an ink rim, a MultiMesh crowd that bobs, baked static shadows, merged static meshes. Also when the 3D looks CG, plastic, flat, candy-saturated or grey next to the concept, or harder than a soft clay/plasticine painting (crushed darks, black outlines, banded terminator, flat surfaces); when fitting the gameplay camera lens and framing to a painting; when a look-dev round needs numbers (luma, saturation, shadow hue) instead of opinions; when draw calls, foliage overdraw, outline passes or MSAA blow the GPU budget; when the first rally hitches on pipeline compiles; when choosing graphics tiers, adaptive render scale or the export shader baker."
+description: "Use when a Godot 4 game must reach a painterly, cozy or stylized 3D look from concept art and still hold 60 FPS on a mid-range Android tablet or phone (Mobile renderer, Vulkan): toon or ramp lighting, coloured painted shadows, leaf-card foliage, ground shaders, AgX plus a LUT grade, fog, glow, outlines or an ink rim, MultiMesh crowds, baked shadows. Also when the 3D looks CG, plastic, flat, over-saturated or harder than a soft clay painting; when fitting the camera to a painting; when a look-dev round needs numbers (luma, saturation, shadow hue); when draw calls, overdraw, outlines or MSAA blow the GPU budget; for pipeline-compile hitches, graphics tiers, adaptive render scale or the shader baker."
 license: MIT
 ---
 
@@ -23,6 +23,12 @@ Related skills (load them, don't duplicate them here): `scenario-godot-shaders` 
 language, render modes, includes), `scenario-godot-rendering-lighting` (Environment, lights,
 shadows, tonemapping in general), `scenario-godot-performance-export` (profilers, export presets,
 Android export). This skill is the opinionated combination for a cozy, painted look on mobile.
+
+## When this skill applies (full trigger list)
+
+The front-matter description is kept under the 1024-character limit of the skill spec; this is the complete list it summarises.
+
+Use when a Godot 4 game must reach a painterly, cozy or stylized 3D look from concept art and still hold 60 FPS on a mid-range Android tablet or phone (Mobile renderer, Vulkan): soft toon or ramp lighting, painted shadows with colour, leaf-card bushes and trees, grass or court ground shaders with painted detail, AgX plus a color LUT grade, depth fog, glow, leaf dapple, inverted-hull outlines or an ink rim, a MultiMesh crowd that bobs, baked static shadows, merged static meshes. Also when the 3D looks CG, plastic, flat, candy-saturated or grey next to the concept, or harder than a soft clay/plasticine painting (crushed darks, black outlines, banded terminator, flat surfaces); when fitting the gameplay camera lens and framing to a painting; when a look-dev round needs numbers (luma, saturation, shadow hue) instead of opinions; when draw calls, foliage overdraw, outline passes or MSAA blow the GPU budget; when the first rally hitches on pipeline compiles; when choosing graphics tiers, adaptive render scale or the export shader baker.
 
 ## 1. Brief in numbers before any shader
 

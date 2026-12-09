@@ -1,6 +1,6 @@
 ---
 name: game-qa-agents
-description: "Use when QA-testing a game or interactive app with agents instead of (or before) human testers: gameplay and movement QA with probe scenes that autoplay the real game and log per-frame state, measuring hit/contact accuracy, foot sliding, characters gliding in non-locomotion poses, teammate collisions, rule correctness against geometry, bot difficulty via win rates, sounds and haptics per event; stability QA with desktop soak loops tracking memory and orphan nodes, network stress over loopback with packet loss, jitter, blackouts and reconnects, and on-device soak over adb (FPS and GPU p95, thermal, battery, logcat, pause/resume lifecycle). Also when writing or reviewing a QA report, filing reproducible bugs with seeds, running a re-test after fixes (fixed / partial / regressed), mutation-checking acceptance tests, or routing bugs to the agent that owns the area. Also graphics QA when UI or art looks blurry, cut out or fake: asset inventory with upscale factors per resolution, 200 % nearest-neighbour crops, fake-UI audit (coming-soon buttons, stats with no effect). Engine-agnostic with Godot 4 scripts included; worked example is PolyDock / Tennis Brothers QA1, QA2 and QA3."
+description: "Use when QA-testing a game or interactive app with agents instead of (or before) human testers: gameplay and movement QA with autoplay probe scenes and per-frame logs (hit/contact accuracy, foot sliding, rule correctness, bot win rates, sounds and haptics); stability QA (desktop soak, memory and orphan nodes, network stress with packet loss and reconnects, on-device soak over adb: FPS, thermal, battery, logcat); graphics QA when UI or art looks blurry, cut out or fake (upscale audit, 200 % crops, fake-UI audit). Also when writing a QA report, filing reproducible bugs with seeds, re-testing fixes, mutation-checking acceptance tests, or routing bugs to their owners. Engine-agnostic, Godot 4 scripts included."
 license: MIT
 ---
 
@@ -11,6 +11,12 @@ verify. PolyDock's QA1 found that the racket was ~1 m from the ball at contact w
 tests were green; QA2 found that phones stopped sending sensors after the screen turned off, by
 reading code while devices were unreachable. Both reports are in `docs/qa/` of the (private) PolyDock repo
 and are the models for the templates here.
+
+## When this skill applies (full trigger list)
+
+The front-matter description is kept under the 1024-character limit of the skill spec; this is the complete list it summarises.
+
+Use when QA-testing a game or interactive app with agents instead of (or before) human testers: gameplay and movement QA with probe scenes that autoplay the real game and log per-frame state, measuring hit/contact accuracy, foot sliding, characters gliding in non-locomotion poses, teammate collisions, rule correctness against geometry, bot difficulty via win rates, sounds and haptics per event; stability QA with desktop soak loops tracking memory and orphan nodes, network stress over loopback with packet loss, jitter, blackouts and reconnects, and on-device soak over adb (FPS and GPU p95, thermal, battery, logcat, pause/resume lifecycle). Also when writing or reviewing a QA report, filing reproducible bugs with seeds, running a re-test after fixes (fixed / partial / regressed), mutation-checking acceptance tests, or routing bugs to the agent that owns the area. Also graphics QA when UI or art looks blurry, cut out or fake: asset inventory with upscale factors per resolution, 200 % nearest-neighbour crops, fake-UI audit (coming-soon buttons, stats with no effect). Engine-agnostic with Godot 4 scripts included; worked example is PolyDock / Tennis Brothers QA1, QA2 and QA3.
 
 ## 1. Ground rules for a QA agent
 
